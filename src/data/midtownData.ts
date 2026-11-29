@@ -56,17 +56,18 @@ export interface PartnerItem {
 export const BRAND_CONTACT = {
   company: 'Midtown Property',
   tagline: 'Reach beyond with us',
-  phoneDisplay: '+91 98798 13402',
-  phoneHref: 'tel:+919879813402',
+  phoneDisplay: '+91 99250 09100',
+  phoneHref: 'tel:+91 99250 09100',
   whatsappHref:
-    'https://api.whatsapp.com/send?phone=919879813402&text=Hello!%20I%20would%20like%20to%20connect%20with%20Midtown%20Property.',
-  email: 'hthummar17@gmail.com',
-  emailHref: 'mailto:hthummar17@gmail.com',
+    'https://api.whatsapp.com/send?phone=919925009100&text=Hello!%20I%20would%20like%20to%20connect%20with%20Midtown%20Property.',
+  email: 'info@midtownproperty.in',
+  emailHref: 'mailto:info@midtownproperty.in',
   address:
-    '401, Zion Prime, Nr. Copper Stone, Thaltej - Shilaj Road, Thaltej, Ahmedabad, Gujarat - 380059',
-  shortAddress: '401, Zion Prime, Thaltej - Shilaj Road, Ahmedabad 380059',
+    'C 508, Ganesh Glory 11, Jagatpur road, Ahmedabad, Gujarat 382470',
+  shortAddress: 'C 508, Ganesh Glory 11, Jagatpur road, Ahmedabad, Gujarat 382470',
   reraNo: 'AG/GJ/AHMEDABAD/AHMEDABAD CITY/AUDA/AA01657/230826R1',
   socials: {
+    instagram: 'https://www.instagram.com/midtownproperty?stkn=MXZvcGdwaGpiMDY3eQ==',
     facebook: 'https://www.facebook.com/midtown.property',
     linkedin: 'https://www.linkedin.com/in/hiren-patel-541a24106/',
   },

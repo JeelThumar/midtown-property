@@ -143,6 +143,15 @@ export function Footer({ onNavigate, onOpenLegal, onSelectCategory }: FooterProp
               </p>
               <div className="mt-5 flex flex-col gap-2.5">
                 <a
+                  href={BRAND_CONTACT.socials.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between border border-[#D6D2C8] bg-white px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:border-[#0A0A0A]"
+                >
+                  <span>Instagram</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#4B7F1E]" aria-hidden="true" />
+                </a>
+                <a
                   href={BRAND_CONTACT.socials.facebook}
                   target="_blank"
                   rel="noopener noreferrer"

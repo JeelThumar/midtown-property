@@ -205,7 +205,7 @@ export function ContactSection({ prefill }: ContactSectionProps) {
     ]
       .filter(Boolean)
       .join('\n');
-    return `https://api.whatsapp.com/send?phone=919879813402&text=${encodeURIComponent(text)}`;
+    return `https://api.whatsapp.com/send?phone=919925009100&text=${encodeURIComponent(text)}`;
   };
 
   const buildMailtoUrl = (summary: NonNullable<typeof submittedSummary>) => {
