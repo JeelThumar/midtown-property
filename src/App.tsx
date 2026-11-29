@@ -30,7 +30,6 @@ import {
   loadEnquiries,
   loadProperties,
   PROPERTIES_STORAGE_KEY,
-  resetPropertiesToDefault,
   saveEnquiries,
   saveProperties,
   type EnquiryLog,
@@ -236,11 +235,6 @@ export function App() {
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
-
-  const handleResetProperties = () => {
-    const defaults = resetPropertiesToDefault();
-    setProperties(defaults);
-  };
 
   const handleUpdateEnquiries = (next: EnquiryLog[]) => {
     setEnquiries(next);
@@ -455,13 +449,15 @@ export function App() {
   const partnerRowTop = DEVELOPER_PARTNERS.slice(0, 9);
   const partnerRowBottom = DEVELOPER_PARTNERS.slice(9);
 
+  const isAdminRoute = location.pathname === '/admin';
+
   return (
     <div ref={rootRef} className="min-h-screen bg-[#F8F8F6] text-[#0A0A0A]">
       <a href="#main-heading" className="skip-link visually-hidden">
         Skip to main content
       </a>
 
-      <Navbar onNavigate={scrollToSection} />
+      {!isAdminRoute && <Navbar onNavigate={scrollToSection} />}
 
       <Routes>
         <Route
@@ -471,7 +467,6 @@ export function App() {
               <AdminPage
                 properties={properties}
                 onUpdateProperties={handleUpdateProperties}
-                onResetProperties={handleResetProperties}
                 enquiries={enquiries}
                 onUpdateEnquiries={handleUpdateEnquiries}
               />
@@ -1025,20 +1020,20 @@ export function App() {
                     </dl>
                   </div>
 
-                  <div className="mt-8 flex flex-wrap gap-3">
+                  <div className="mt-8 flex flex-wrap sm:flex-nowrap gap-3">
                     <button
                       type="button"
                       onClick={() => setSelectedProperty(primaryProperty)}
-                      className="inline-flex flex-1 items-center justify-between bg-white px-6 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#0A0A0A] hover:bg-[#84C44C] transition-colors cursor-pointer"
+                      className="inline-flex flex-1 items-center justify-between gap-2 whitespace-nowrap bg-white px-5 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#0A0A0A] hover:bg-[#84C44C] transition-colors cursor-pointer"
                     >
                       <span>Explore Property</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => toggleShortlist(primaryProperty.id)}
                       aria-pressed={shortlistIds.includes(primaryProperty.id)}
-                      className={`inline-flex items-center gap-2 border px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap border px-4 py-4 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                         shortlistIds.includes(primaryProperty.id)
                           ? 'border-[#84C44C] bg-[#84C44C]/15 text-[#84C44C]'
                           : 'border-white/25 text-white/80 hover:border-white'
@@ -1130,10 +1125,10 @@ export function App() {
                         <button
                           type="button"
                           onClick={() => setSelectedProperty(prop)}
-                          className="inline-flex flex-1 items-center justify-between border border-white/25 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:border-[#84C44C] hover:text-[#84C44C] transition-colors cursor-pointer"
+                          className="inline-flex flex-1 items-center justify-between gap-2 whitespace-nowrap border border-white/25 px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:border-[#84C44C] hover:text-[#84C44C] transition-colors cursor-pointer"
                         >
                           <span>Explore Property</span>
-                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                          <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
@@ -1610,17 +1605,19 @@ export function App() {
         />
       </Routes>
 
-      <Footer
-        onNavigate={scrollToSection}
-        onOpenLegal={setLegalDoc}
-        onSelectCategory={(catTitle) =>
-          prefillAndScrollToContact({
-            interestedIn: 'Buy',
-            propertyType: catTitle as InquiryPrefill['propertyType'],
-            message: `I would like to explore ${catTitle} options with Midtown Property.`,
-          })
-        }
-      />
+      {!isAdminRoute && (
+        <Footer
+          onNavigate={scrollToSection}
+          onOpenLegal={setLegalDoc}
+          onSelectCategory={(catTitle) =>
+            prefillAndScrollToContact({
+              interestedIn: 'Buy',
+              propertyType: catTitle as InquiryPrefill['propertyType'],
+              message: `I would like to explore ${catTitle} options with Midtown Property.`,
+            })
+          }
+        />
+      )}
 
       {/* Native <dialog> Modals */}
       <PropertyDossierModal

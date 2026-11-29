@@ -108,7 +108,7 @@ export function PropertiesPage({
           </div>
 
           <div
-            className="inline-flex flex-wrap border border-white/15 bg-[#121214] p-1 self-start"
+            className="grid grid-cols-2 sm:inline-flex sm:flex-nowrap shrink-0 border border-white/15 bg-[#121214] p-1 self-start lg:self-end"
             role="group"
             aria-label="Filter all properties by category"
           >
@@ -120,7 +120,7 @@ export function PropertiesPage({
                   type="button"
                   onClick={() => handleTabChange(tab.key)}
                   aria-pressed={active}
-                  className={`px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  className={`whitespace-nowrap px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] transition-colors cursor-pointer ${
                     active
                       ? 'bg-white text-[#0A0A0A]'
                       : 'text-white/70 hover:text-white'
@@ -213,10 +213,10 @@ export function PropertiesPage({
                     <button
                       type="button"
                       onClick={() => onSelectProperty(prop)}
-                      className="inline-flex flex-1 items-center justify-between border border-white/25 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:border-[#84C44C] hover:text-[#84C44C] transition-colors cursor-pointer"
+                      className="inline-flex flex-1 items-center justify-between gap-2 whitespace-nowrap border border-white/25 px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:border-[#84C44C] hover:text-[#84C44C] transition-colors cursor-pointer"
                     >
                       <span>Explore Property</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </button>
                     <button
                       type="button"

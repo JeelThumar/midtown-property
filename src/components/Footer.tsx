@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { ArrowUpRight, MessageCircle, MapPin, Phone, Mail } from 'lucide-react';
 import { BRAND_CONTACT, PROPERTY_CATEGORIES } from '../data/midtownData';
 import type { LegalDocType } from './LegalModal';
@@ -204,12 +203,6 @@ export function Footer({ onNavigate, onOpenLegal, onSelectCategory }: FooterProp
             >
               Terms &amp; Conditions
             </button>
-            <Link
-              to="/admin"
-              className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#4B7F1E] hover:text-[#0A0A0A] underline underline-offset-4"
-            >
-              Admin Panel
-            </Link>
           </div>
         </div>
       </div>

@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   ArrowUpRight,
   Building2,
-  Check,
-  Copy,
   Download,
   ImagePlus,
   LogOut,
@@ -14,7 +11,6 @@ import {
   Pencil,
   Phone,
   Plus,
-  RotateCcw,
   Star,
   Trash2,
   X,
@@ -31,7 +27,6 @@ import { AdminLoginGate } from '../components/AdminLoginGate';
 interface AdminPageProps {
   properties: PropertyItem[];
   onUpdateProperties: (next: PropertyItem[]) => boolean;
-  onResetProperties: () => void;
   enquiries: EnquiryLog[];
   onUpdateEnquiries: (next: EnquiryLog[]) => void;
 }
@@ -146,7 +141,6 @@ function slugify(value: string): string {
 export function AdminPage({
   properties,
   onUpdateProperties,
-  onResetProperties,
   enquiries,
   onUpdateEnquiries,
 }: AdminPageProps) {
@@ -157,7 +151,7 @@ export function AdminPage({
   const [form, setForm] = useState<PropertyFormState>(EMPTY_FORM);
   const [newPhotoUrl, setNewPhotoUrl] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
-  const [copiedJson, setCopiedJson] = useState(false);
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
   const [statusNotice, setStatusNotice] = useState<{ type: 'ok' | 'warn'; text: string } | null>(
     null,
   );
@@ -174,11 +168,6 @@ export function AdminPage({
   const featuredCount = useMemo(
     () => properties.filter((p) => p.featured).length,
     [properties],
-  );
-
-  const newEnquiryCount = useMemo(
-    () => enquiries.filter((e) => e.status === 'New').length,
-    [enquiries],
   );
 
   const filteredEnquiries = useMemo(() => {
@@ -328,16 +317,6 @@ export function AdminPage({
     }
   };
 
-  const handleCopyJson = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(properties, null, 2));
-      setCopiedJson(true);
-      setTimeout(() => setCopiedJson(false), 2500);
-    } catch {
-      // Ignore clipboard failure
-    }
-  };
-
   const handleEnquiryStatusChange = (id: string, status: EnquiryStatus) => {
     onUpdateEnquiries(
       enquiries.map((item) => (item.id === id ? { ...item, status } : item)),
@@ -377,89 +356,46 @@ export function AdminPage({
   }
 
   return (
-    <section className="bg-[#F8F8F6] pt-28 pb-24 sm:pt-32 sm:pb-32 min-h-[85vh] text-[#0A0A0A]">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Top Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 border border-[#D6D2C8] bg-white px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#0A0A0A] hover:border-[#0A0A0A] transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to Home</span>
-          </Link>
+    <div className="min-h-screen bg-[#F8F8F6] text-[#0A0A0A]">
+      {/* Fixed Admin Header styled like main Navbar */}
+      <header className="fixed inset-x-0 top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-md border-b border-[#E2E2DD] py-3">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+          <div className="inline-flex items-center shrink-0">
+            <img
+              src="./images/midtown-logo.png"
+              alt="Midtown Property"
+              className="h-10 sm:h-11 w-auto object-contain"
+            />
+          </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="border border-[#D6D2C8] bg-white px-3.5 py-2 font-mono text-[11px] text-[#57575C]">
-              Signed in: <strong className="text-[#0A0A0A]">{session.email}</strong>
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
+            <span className="hidden sm:inline-flex h-10 items-center gap-2 border border-[#E2E2DD] bg-white px-4 font-mono text-[11px] text-[#3F3F44] whitespace-nowrap">
+              <span className="h-2 w-2 rounded-full bg-[#84C44C]" aria-hidden="true" />
+              <span>{session.email}</span>
             </span>
             <Link
               to="/properties"
-              className="inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#0A0A0A] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white hover:bg-[#4B7F1E] hover:border-[#4B7F1E] transition-colors"
+              className="inline-flex h-10 items-center gap-2 bg-[#0A0A0A] px-4 sm:px-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white whitespace-nowrap hover:bg-[#4B7F1E] transition-colors"
             >
-              <span>View Live Properties Page</span>
+              <span>View Live Properties</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#84C44C]" aria-hidden="true" />
             </Link>
             <button
               type="button"
-              onClick={() => {
-                clearAdminSession();
-                setSession(null);
-              }}
-              className="inline-flex items-center gap-1.5 border border-[#D6D2C8] bg-white px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#57575C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] cursor-pointer"
+              onClick={() => setShowSignOutConfirm(true)}
+              className="inline-flex h-10 items-center gap-1.5 border border-[#E2E2DD] bg-white px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#57575C] whitespace-nowrap hover:border-[#0A0A0A] hover:text-[#0A0A0A] transition-colors cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sign Out</span>
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Header & KPI Strip */}
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end pb-8 border-b border-[#D6D2C8]">
-          <div className="lg:col-span-6">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#4B7F1E]">
-              Management Console
-            </p>
-            <h1 className="mt-3 font-serif text-4xl sm:text-5xl font-normal tracking-tight text-[#0A0A0A]">
-              Midtown <span className="italic text-[#4B7F1E]">Admin Panel</span>
-            </h1>
-            <p className="mt-2 text-sm text-[#57575C]">
-              Add, edit, or remove property listings, manage homepage featured slots, and review
-              incoming client enquiries. Changes sync live in this browser.
-            </p>
-          </div>
-
-          <div className="lg:col-span-6 grid grid-cols-3 gap-3">
-            <div className="border border-[#D6D2C8] bg-white p-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6E73]">
-                Total Listings
-              </p>
-              <p className="mt-1 font-serif text-3xl text-[#0A0A0A]">{properties.length}</p>
-            </div>
-            <div className="border border-[#D6D2C8] bg-white p-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6E73]">
-                Homepage Slots
-              </p>
-              <p className="mt-1 font-serif text-3xl text-[#4B7F1E]">{featuredCount} / 3</p>
-            </div>
-            <div className="border border-[#D6D2C8] bg-white p-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6E73]">
-                Enquiries
-              </p>
-              <p className="mt-1 font-serif text-3xl text-[#0A0A0A]">
-                {enquiries.length}{' '}
-                {newEnquiryCount > 0 && (
-                  <span className="font-mono text-xs text-[#4B7F1E]">
-                    ({newEnquiryCount} new)
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Section Switcher Tabs */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+      <section className="pt-24 pb-20 sm:pt-28 sm:pb-24">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          {/* Section Switcher Tabs */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="inline-flex border border-[#D6D2C8] bg-white p-1" role="tablist">
             <button
               type="button"
@@ -493,31 +429,6 @@ export function AdminPage({
 
           {activeTab === 'properties' ? (
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleCopyJson}
-                className="inline-flex items-center gap-2 border border-[#D6D2C8] bg-white px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:border-[#0A0A0A] cursor-pointer"
-              >
-                {copiedJson ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[#4B7F1E]" aria-hidden="true" />
-                    <span>Copied JSON</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Export JSON</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={onResetProperties}
-                className="inline-flex items-center gap-2 border border-[#D6D2C8] bg-white px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#57575C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset Defaults</span>
-              </button>
               <button
                 type="button"
                 onClick={openAddForm}
@@ -1139,5 +1050,67 @@ export function AdminPage({
         )}
       </div>
     </section>
+
+    {showSignOutConfirm && (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="signout-dialog-title"
+        onClick={() => setShowSignOutConfirm(false)}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A]/60 backdrop-blur-xs p-5"
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-md border border-[#0A0A0A] bg-white p-6 sm:p-8 shadow-2xl"
+        >
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E2DD]">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#4B7F1E]">
+                Confirm Action
+              </p>
+              <h2 id="signout-dialog-title" className="mt-1.5 font-serif text-2xl text-[#0A0A0A]">
+                Sign out of Admin Panel?
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowSignOutConfirm(false)}
+              aria-label="Cancel sign out"
+              className="inline-flex h-8 w-8 items-center justify-center border border-[#E2E2DD] text-[#57575C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <p className="mt-4 text-sm leading-relaxed text-[#57575C]">
+            You are signed in as <strong className="text-[#0A0A0A]">{session.email}</strong>. You
+            will need to verify via email OTP to access the console again.
+          </p>
+
+          <div className="mt-6 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setShowSignOutConfirm(false)}
+              className="border border-[#D6D2C8] bg-white px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#57575C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowSignOutConfirm(false);
+                clearAdminSession();
+                setSession(null);
+              }}
+              className="inline-flex items-center gap-2 bg-[#0A0A0A] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-white hover:bg-red-600 transition-colors cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Yes, Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    </div>
   );
 }
