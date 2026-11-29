@@ -357,75 +357,79 @@ export function AdminPage({
 
   return (
     <div className="min-h-screen bg-[#F8F8F6] text-[#0A0A0A]">
-      {/* Fixed Admin Header styled like main Navbar */}
-      <header className="fixed inset-x-0 top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-md border-b border-[#E2E2DD] py-3">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+      {/* Sticky Admin Header styled like main Navbar */}
+      <header className="sticky top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-md border-b border-[#E2E2DD] py-3">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-4 sm:px-8 lg:px-12">
           <div className="inline-flex items-center shrink-0">
             <img
               src="./images/midtown-logo.png"
               alt="Midtown Property"
-              className="h-10 sm:h-11 w-auto object-contain"
+              className="h-8 sm:h-11 w-auto object-contain"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
-            <span className="hidden sm:inline-flex h-10 items-center gap-2 border border-[#E2E2DD] bg-white px-4 font-mono text-[11px] text-[#3F3F44] whitespace-nowrap">
+          <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0">
+            <span className="hidden md:inline-flex h-10 items-center gap-2 border border-[#E2E2DD] bg-white px-4 font-mono text-[11px] text-[#3F3F44] whitespace-nowrap">
               <span className="h-2 w-2 rounded-full bg-[#84C44C]" aria-hidden="true" />
               <span>{session.email}</span>
             </span>
             <Link
               to="/properties"
-              className="inline-flex h-10 items-center gap-2 bg-[#0A0A0A] px-4 sm:px-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white whitespace-nowrap hover:bg-[#4B7F1E] transition-colors"
+              className="inline-flex h-9 sm:h-10 items-center gap-1.5 sm:gap-2 bg-[#0A0A0A] px-3 sm:px-5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-white whitespace-nowrap hover:bg-[#4B7F1E] transition-colors"
             >
-              <span>View Live Properties</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#84C44C]" aria-hidden="true" />
+              <span className="sm:hidden">Live Site</span>
+              <span className="hidden sm:inline">View Live Properties</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#84C44C] shrink-0" aria-hidden="true" />
             </Link>
             <button
               type="button"
               onClick={() => setShowSignOutConfirm(true)}
-              className="inline-flex h-10 items-center gap-1.5 border border-[#E2E2DD] bg-white px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#57575C] whitespace-nowrap hover:border-[#0A0A0A] hover:text-[#0A0A0A] transition-colors cursor-pointer"
+              className="inline-flex h-9 sm:h-10 items-center gap-1.5 border border-[#E2E2DD] bg-white px-2.5 sm:px-3.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#57575C] whitespace-nowrap hover:border-[#0A0A0A] hover:text-[#0A0A0A] transition-colors cursor-pointer"
             >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Sign Out</span>
             </button>
           </div>
         </div>
       </header>
 
-      <section className="pt-24 pb-20 sm:pt-28 sm:pb-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <section className="py-6 sm:py-10 pb-20 sm:pb-24">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
           {/* Section Switcher Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex border border-[#D6D2C8] bg-white p-1" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'properties'}
-              onClick={() => setActiveTab('properties')}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                activeTab === 'properties'
-                  ? 'bg-[#0A0A0A] text-white'
-                  : 'text-[#57575C] hover:text-[#0A0A0A]'
-              }`}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div
+              className="grid grid-cols-2 sm:inline-flex border border-[#D6D2C8] bg-white p-1"
+              role="tablist"
             >
-              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Properties ({properties.length})</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'enquiries'}
-              onClick={() => setActiveTab('enquiries')}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                activeTab === 'enquiries'
-                  ? 'bg-[#0A0A0A] text-white'
-                  : 'text-[#57575C] hover:text-[#0A0A0A]'
-              }`}
-            >
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Enquiry Logs ({enquiries.length})</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'properties'}
+                onClick={() => setActiveTab('properties')}
+                className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap px-3 sm:px-5 py-2.5 font-mono text-[10.5px] sm:text-xs uppercase tracking-[0.1em] sm:tracking-[0.14em] transition-colors cursor-pointer ${
+                  activeTab === 'properties'
+                    ? 'bg-[#0A0A0A] text-white'
+                    : 'text-[#57575C] hover:text-[#0A0A0A]'
+                }`}
+              >
+                <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Properties ({properties.length})</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'enquiries'}
+                onClick={() => setActiveTab('enquiries')}
+                className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap px-3 sm:px-5 py-2.5 font-mono text-[10.5px] sm:text-xs uppercase tracking-[0.1em] sm:tracking-[0.14em] transition-colors cursor-pointer ${
+                  activeTab === 'enquiries'
+                    ? 'bg-[#0A0A0A] text-white'
+                    : 'text-[#57575C] hover:text-[#0A0A0A]'
+                }`}
+              >
+                <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Enquiry Logs ({enquiries.length})</span>
+              </button>
+            </div>
 
           {activeTab === 'properties' ? (
             <div className="flex flex-wrap items-center gap-2.5">
