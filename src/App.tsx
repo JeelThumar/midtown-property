@@ -52,10 +52,18 @@ const HERO_MODES = [
   {
     id: 'land',
     num: '03',
-    label: 'Land',
-    caption: 'Vetted NA plots, estates & industrial hubs across Ahmedabad & Gujarat',
+    label: 'Land / Plot',
+    caption: 'Vetted NA plots, estates & plotted developments across Ahmedabad & Gujarat',
     insetImage: './images/cat-land.jpg',
     insetAlt: 'Expansive plotted estate and landscaped land in Ahmedabad',
+  },
+  {
+    id: 'investment',
+    num: '04',
+    label: 'Investment',
+    caption: 'High-yield commercial pre-leases, capital growth assets & portfolio advisory',
+    insetImage: './images/investment-architecture.jpg',
+    insetAlt: 'High-yield commercial and institutional investment architecture in Ahmedabad',
   },
 ] as const;
 
@@ -442,7 +450,7 @@ export function App() {
                   <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
                     Select Your Mandate Lens
                   </p>
-                  <div className="grid grid-cols-3 gap-2.5" role="group" aria-label="Select property focus">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5" role="group" aria-label="Select property focus">
                     {HERO_MODES.map((mode, idx) => {
                       const active = heroModeIdx === idx;
                       return (
@@ -451,15 +459,15 @@ export function App() {
                           type="button"
                           onClick={() => setHeroModeIdx(idx)}
                           aria-pressed={active}
-                          className={`flex flex-col items-start justify-between px-3.5 py-3 text-left font-mono text-[11px] uppercase tracking-[0.12em] border transition-all cursor-pointer ${
+                          className={`flex flex-col items-start justify-between px-3 py-2.5 sm:px-3 sm:py-3 text-left font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.08em] sm:tracking-[0.12em] border transition-all cursor-pointer ${
                             active
                               ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
                               : 'border-[#E2E2DD] bg-white text-[#57575C] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
                           }`}
                         >
-                          <div className="flex w-full items-center justify-between gap-2 mb-2">
+                          <div className="flex w-full items-center justify-between gap-1.5 mb-2">
                             <span
-                              className={`block h-1 w-6 ${
+                              className={`block h-1 w-5 ${
                                 active ? 'bg-[#84C44C]' : 'bg-[#E2E2DD]'
                               }`}
                               aria-hidden="true"
