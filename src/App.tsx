@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -17,18 +18,32 @@ import {
   BRAND_CONTACT,
   CONSULTATION_SERVICES,
   DEVELOPER_PARTNERS,
-  FEATURED_PROPERTIES,
+  getPropertyImages,
   PROPERTY_CATEGORIES,
   TESTIMONIALS,
   WHY_MIDTOWN_PILLARS,
   type PropertyItem,
 } from './data/midtownData';
+import {
+  buildNewEnquiryLog,
+  ENQUIRIES_STORAGE_KEY,
+  loadEnquiries,
+  loadProperties,
+  PROPERTIES_STORAGE_KEY,
+  resetPropertiesToDefault,
+  saveEnquiries,
+  saveProperties,
+  type EnquiryLog,
+} from './data/adminStore';
 import { Navbar } from './components/Navbar';
 import { PropertyDossierModal } from './components/PropertyDossierModal';
 import { LegalModal, type LegalDocType } from './components/LegalModal';
 import { LocationsMapSection } from './components/LocationsMapSection';
 import { ContactSection, type InquiryPrefill } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { PropertyPhotoSlider } from './components/PropertyPhotoSlider';
+import { PropertiesPage } from './pages/PropertiesPage';
+import { AdminPage } from './pages/AdminPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,7 +51,7 @@ const HERO_MODES = [
   {
     id: 'living',
     num: '01',
-    label: 'Living',
+    label: 'Residentially',
     caption: 'Private residences & sky terraces across Thaltej, Science City & Bodakdev',
     insetImage: './images/cat-residential.jpg',
     insetAlt: 'Luxury residential terrace in West Ahmedabad',
@@ -44,7 +59,7 @@ const HERO_MODES = [
   {
     id: 'business',
     num: '02',
-    label: 'Business',
+    label: 'Commercial',
     caption: 'Grade-A corporate towers & flagship showrooms along SG Highway',
     insetImage: './images/cat-commercial.jpg',
     insetAlt: 'Contemporary commercial tower along SG Highway',
@@ -52,7 +67,7 @@ const HERO_MODES = [
   {
     id: 'land',
     num: '03',
-    label: 'Land / Plot',
+    label: 'Land / Plots',
     caption: 'Vetted NA plots, estates & plotted developments across Ahmedabad & Gujarat',
     insetImage: './images/cat-land.jpg',
     insetAlt: 'Expansive plotted estate and landscaped land in Ahmedabad',
@@ -144,11 +159,16 @@ const ADVISORY_GOALS = [
 export function App() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const pendingScrollRef = useRef<string | null>(null);
+
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [heroModeIdx, setHeroModeIdx] = useState(0);
   const [activeBrickIdx, setActiveBrickIdx] = useState(0);
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
-  const [propertyFilter, setPropertyFilter] = useState<'All' | 'Residential' | 'Commercial'>('All');
+  const [properties, setProperties] = useState<PropertyItem[]>(() => loadProperties());
+  const [enquiries, setEnquiries] = useState<EnquiryLog[]>(() => loadEnquiries());
   const [shortlistIds, setShortlistIds] = useState<string[]>([]);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
   const [activeGoalIdx, setActiveGoalIdx] = useState(0);
@@ -159,6 +179,11 @@ export function App() {
   const [hoveredPartner, setHoveredPartner] = useState<string | null>(null);
 
   const scrollToSection = (id: string) => {
+    if (location.pathname !== '/') {
+      pendingScrollRef.current = id;
+      navigate('/');
+      return;
+    }
     const target = document.getElementById(id);
     if (!target) return;
     if (lenisRef.current) {
@@ -167,6 +192,22 @@ export function App() {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  useEffect(() => {
+    if (location.pathname === '/' && pendingScrollRef.current) {
+      const id = pendingScrollRef.current;
+      pendingScrollRef.current = null;
+      requestAnimationFrame(() => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(target, { offset: -72 });
+        } else {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+  }, [location.pathname]);
 
   const prefillAndScrollToContact = (prefill: Omit<InquiryPrefill, 'key'>) => {
     setInquiryPrefill({ ...prefill, key: Date.now() });
@@ -179,8 +220,49 @@ export function App() {
     );
   };
 
-  // GSAP + ScrollTrigger + Lenis "Brick-by-Brick" Choreography
+  const handleUpdateProperties = (next: PropertyItem[]): boolean => {
+    setProperties(next);
+    return saveProperties(next);
+  };
+
   useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === PROPERTIES_STORAGE_KEY) {
+        setProperties(loadProperties());
+      } else if (e.key === ENQUIRIES_STORAGE_KEY) {
+        setEnquiries(loadEnquiries());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const handleResetProperties = () => {
+    const defaults = resetPropertiesToDefault();
+    setProperties(defaults);
+  };
+
+  const handleUpdateEnquiries = (next: EnquiryLog[]) => {
+    setEnquiries(next);
+    saveEnquiries(next);
+  };
+
+  const handleEnquirySubmit = (entry: Omit<EnquiryLog, 'id' | 'status' | 'createdAt'>) => {
+    const log = buildNewEnquiryLog(entry);
+    setEnquiries((prev) => {
+      const next = [log, ...prev];
+      saveEnquiries(next);
+      return next;
+    });
+  };
+
+  // GSAP + ScrollTrigger + Lenis "Brick-by-Brick" Choreography
+  useLayoutEffect(() => {
+    if (location.pathname !== '/') {
+      window.scrollTo(0, 0);
+      return;
+    }
+
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
@@ -351,25 +433,22 @@ export function App() {
 
     return () => {
       ctx.revert();
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
       gsap.ticker.remove(tickerCallback);
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [location.pathname]);
 
-  const filteredProperties =
-    propertyFilter === 'All'
-      ? FEATURED_PROPERTIES
-      : FEATURED_PROPERTIES.filter((p) => p.category === propertyFilter);
-
-  const primaryProperty = filteredProperties[0];
-  const secondaryProperties = filteredProperties.slice(1);
+  const homepageProperties = properties.filter((p) => p.featured).slice(0, 3);
+  const primaryProperty = homepageProperties[0];
+  const secondaryProperties = homepageProperties.slice(1, 3);
   const currentCategory = PROPERTY_CATEGORIES[activeCategoryIdx];
   const currentTestimonial = TESTIMONIALS[testimonialIdx];
   const currentHeroMode = HERO_MODES[heroModeIdx];
   const currentGoal = ADVISORY_GOALS[activeGoalIdx];
 
-  const shortlistedNames = FEATURED_PROPERTIES.filter((p) =>
+  const shortlistedNames = properties.filter((p) =>
     shortlistIds.includes(p.id),
   ).map((p) => p.name);
 
@@ -384,7 +463,40 @@ export function App() {
 
       <Navbar onNavigate={scrollToSection} />
 
-      <main>
+      <Routes>
+        <Route
+          path="/admin"
+          element={
+            <main key="admin-route">
+              <AdminPage
+                properties={properties}
+                onUpdateProperties={handleUpdateProperties}
+                onResetProperties={handleResetProperties}
+                enquiries={enquiries}
+                onUpdateEnquiries={handleUpdateEnquiries}
+              />
+            </main>
+          }
+        />
+        <Route
+          path="/properties"
+          element={
+            <main key="properties-route">
+              <PropertiesPage
+                properties={properties}
+                shortlistIds={shortlistIds}
+                onToggleShortlist={toggleShortlist}
+                onClearShortlist={() => setShortlistIds([])}
+                onSelectProperty={setSelectedProperty}
+                onRequestConsultation={(prefill) => prefillAndScrollToContact(prefill)}
+              />
+            </main>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <main key="home-route">
         {/* ================================================================
             SECTION 01 — REDESIGNED LIGHT ARCHITECTURAL 2D HERO (BRICK-BY-BRICK)
             ================================================================ */}
@@ -398,8 +510,6 @@ export function App() {
               <div className="lg:col-span-6 space-y-7">
                 <div className="hero-brick-eyebrow flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#57575C]">
                   <span className="inline-block h-2.5 w-5 bg-[#84C44C]" aria-hidden="true" />
-                  <span>Thaltej · Ahmedabad</span>
-                  <span className="text-[#D1D1CB]" aria-hidden="true">/</span>
                   <span className="text-[#4B7F1E] font-semibold">{BRAND_CONTACT.tagline}</span>
                 </div>
 
@@ -502,7 +612,7 @@ export function App() {
                       />
                     </div>
                     <div className="flex items-center justify-between pt-2.5 px-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#57575C]">
-                      <span>23.0497° N · 72.5117° E</span>
+                      <span>23.1133° N · 72.5400° E</span>
                       <span className="text-[#4B7F1E]">West Ahmedabad</span>
                     </div>
                   </div>
@@ -549,8 +659,9 @@ export function App() {
         {/* ================================================================
             SECTION 02 — BRAND STORY ("BUILT BRICK BY BRICK" INTERACTIVE STACK)
             ================================================================ */}
-        <section
-          id="story"
+        <div className="story-pin-outer">
+          <section
+            id="story"
           className="relative bg-white py-24 sm:py-32 lg:min-h-[100svh] lg:flex lg:items-center border-b border-[#E2E2DD]"
         >
           <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
@@ -700,6 +811,7 @@ export function App() {
             </div>
           </div>
         </section>
+        </div>
 
         {/* ================================================================
             SECTION 03 — PROPERTY CATEGORIES (RUNNING-BOND COLLECTION)
@@ -844,44 +956,27 @@ export function App() {
                 </h2>
               </div>
 
-              <div
-                className="inline-flex border border-white/15 bg-[#121214] p-1 self-start"
-                role="group"
-                aria-label="Filter featured properties by category"
+              <Link
+                to="/properties"
+                className="inline-flex items-center gap-2.5 self-start border border-white/25 bg-[#121214] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:border-[#84C44C] hover:bg-[#84C44C] hover:text-[#0A0A0A] transition-colors"
               >
-                {(['All', 'Residential', 'Commercial'] as const).map((tab) => {
-                  const active = propertyFilter === tab;
-                  return (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => setPropertyFilter(tab)}
-                      aria-pressed={active}
-                      className={`px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-white text-[#0A0A0A]'
-                          : 'text-white/70 hover:text-white'
-                      }`}
-                    >
-                      {tab}
-                    </button>
-                  );
-                })}
-              </div>
+                <span>View All Properties ({properties.length})</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
 
             {/* Primary Monumental Property Showcase */}
             {primaryProperty && (
               <article className="clip-reveal grid gap-8 lg:grid-cols-12 border border-white/15 bg-[#121214] mb-10">
-                <div className="relative overflow-hidden lg:col-span-7 min-h-[290px] sm:min-h-[420px]">
-                  <img
-                    src={primaryProperty.image}
-                    alt={`${primaryProperty.name} in ${primaryProperty.location}`}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                <div className="relative overflow-hidden lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:h-[460px]">
+                  <PropertyPhotoSlider
+                    images={getPropertyImages(primaryProperty)}
+                    altBase={`${primaryProperty.name} in ${primaryProperty.location}`}
+                    className="h-full w-full"
+                    imgClassName="hover:scale-[1.03]"
                   />
                   {primaryProperty.availability && (
-                    <span className="absolute left-5 top-5 bg-[#0A0A0A]/85 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#84C44C]">
+                    <span className="pointer-events-none absolute left-5 top-5 bg-[#0A0A0A]/85 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#84C44C]">
                       {primaryProperty.availability}
                     </span>
                   )}
@@ -890,7 +985,7 @@ export function App() {
                 <div className="lg:col-span-5 flex flex-col justify-between p-6 sm:p-10">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#84C44C]">
-                      Featured {primaryProperty.category} · {primaryProperty.propertyType}
+                      {primaryProperty.category} · {primaryProperty.propertyType}
                     </p>
                     <h3 className="mt-3 font-serif text-4xl sm:text-5xl font-normal text-white">
                       {primaryProperty.name}
@@ -978,19 +1073,19 @@ export function App() {
                     >
                       <div>
                         <div className="relative aspect-[16/10] overflow-hidden bg-[#18181b]">
-                          <img
-                            src={prop.image}
-                            alt={`${prop.name} — ${prop.location}`}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                          <PropertyPhotoSlider
+                            images={getPropertyImages(prop)}
+                            altBase={`${prop.name} — ${prop.location}`}
+                            className="h-full w-full"
+                            imgClassName="group-hover:scale-[1.04]"
                           />
                           {prop.availability && (
-                            <span className="absolute left-4 top-4 bg-[#0A0A0A]/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#84C44C]">
+                            <span className="pointer-events-none absolute left-4 top-4 bg-[#0A0A0A]/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#84C44C]">
                               {prop.availability}
                             </span>
                           )}
                           {prop.imageNote && (
-                            <span className="absolute bottom-2 left-2 right-2 bg-[#0A0A0A]/80 px-2.5 py-1 text-[10px] text-white/75">
+                            <span className="pointer-events-none absolute bottom-2 left-2 right-2 bg-[#0A0A0A]/80 px-2.5 py-1 text-[10px] text-white/75">
                               {prop.imageNote}
                             </span>
                           )}
@@ -1509,8 +1604,11 @@ export function App() {
         {/* ================================================================
             SECTION 11 — CONTACT & CONSULTATION
             ================================================================ */}
-        <ContactSection prefill={inquiryPrefill} />
+        <ContactSection prefill={inquiryPrefill} onEnquirySubmit={handleEnquirySubmit} />
       </main>
+          }
+        />
+      </Routes>
 
       <Footer
         onNavigate={scrollToSection}

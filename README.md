@@ -1,6 +1,6 @@
 # Midtown Property — Website Redesign
 
-Single-page architectural real estate website for **Midtown Property**, an Ahmedabad-based real estate consultancy and brokerage (*"Reach beyond with us"*).
+Single-page architectural real estate website for **Midtown Property**, an Ahmedabad-based real estate consultancy and brokerage (_"Where Property Meets Prospects"_).
 
 ## Tech Stack
 
@@ -13,7 +13,7 @@ Single-page architectural real estate website for **Midtown Property**, an Ahmed
 
 - **Architectural Light Theme**: Built around the transparent Midtown Property logo (`#0A0A0A`, `#F8F8F6`, `#EFECE6`, and logo green `#84C44C` / `#4B7F1E`) with a subtle drafting masonry grid.
 - **01 · Hero**: Split architectural 2D photography composition with an interactive Mandate Lens switcher (`Living`, `Business`, `Land / Plot`, `Investment`).
-- **02 · Brand Story**: Pinned desktop storytelling and interactive 4-course *"Built Brick by Brick"* progression.
+- **02 · Brand Story**: Pinned desktop storytelling and interactive 4-course _"Built Brick by Brick"_ progression.
 - **03 · Asset Collections**: Interactive showcase across Residential, Commercial, Land & Plots, and Industrial categories.
 - **04 · Featured Properties**: Filterable Ahmedabad portfolio (`Anantara Abode`, `Shompole`, `Eminence 96`, `Super Shaligram`, `The Prospera`), native `<dialog>` property dossiers, and a multi-property Shortlist builder.
 - **05 · Why Midtown**: Six interactive advisory pillars paired with studio photography.

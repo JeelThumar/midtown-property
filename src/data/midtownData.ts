@@ -3,7 +3,7 @@ export interface PropertyItem {
   name: string;
   location: string;
   areaKey: string;
-  category: 'Residential' | 'Commercial';
+  category: 'Residential' | 'Commercial' | 'Land & Plots';
   propertyType: string;
   configuration: string;
   area: string;
@@ -13,10 +13,20 @@ export interface PropertyItem {
   developer?: string;
   possession?: string;
   image: string;
+  /** Optional array of gallery photo URLs; falls back to [image] if omitted. */
+  images?: string[];
   imageNote?: string;
+  /** Set to true to feature this property on the homepage (up to 3 featured properties are shown on the homepage). */
   featured?: boolean;
   summary: string;
   highlights: string[];
+}
+
+export function getPropertyImages(property: Pick<PropertyItem, 'image' | 'images'>): string[] {
+  if (property.images && property.images.length > 0) {
+    return property.images;
+  }
+  return [property.image];
 }
 
 export interface CategoryItem {
@@ -55,7 +65,7 @@ export interface PartnerItem {
 
 export const BRAND_CONTACT = {
   company: 'Midtown Property',
-  tagline: 'Reach beyond with us',
+  tagline: 'Where Property Meets Prospects',
   phoneDisplay: '+91 99250 09100',
   phoneHref: 'tel:+91 99250 09100',
   whatsappHref:
@@ -131,6 +141,11 @@ export const FEATURED_PROPERTIES: PropertyItem[] = [
     developer: 'A. Shridhar Group',
     possession: 'Ready Possession (Jun 2024)',
     image: './images/prop-anantara-abode.jpg',
+    images: [
+      './images/prop-anantara-abode.jpg',
+      './images/cat-residential.jpg',
+      './images/hero-architecture.jpg',
+    ],
     featured: true,
     summary:
       'A signature ready-possession residential landmark near Science Park, Science City, pairing spacious floor plates with understated architectural craft.',
@@ -154,6 +169,11 @@ export const FEATURED_PROPERTIES: PropertyItem[] = [
     priceNote: '₹7,896.92 / Sq.Ft',
     availability: 'Active Listing',
     image: './images/prop-shompole-brochure.jpg',
+    images: [
+      './images/prop-shompole-brochure.jpg',
+      './images/why-midtown.jpg',
+      './images/cat-residential.jpg',
+    ],
     summary:
       'An active 3 BHK residence in Thaltej offering generous 1,563 Sq.Ft carpet proportions and refined low-rise neighbourhood character.',
     highlights: [
@@ -176,6 +196,12 @@ export const FEATURED_PROPERTIES: PropertyItem[] = [
     availability: 'RERA Approved Project',
     possession: 'Apr 2025 Schedule',
     image: './images/prop-eminence-96.jpg',
+    images: [
+      './images/prop-eminence-96.jpg',
+      './images/hero-architecture.jpg',
+      './images/story-architecture.jpg',
+    ],
+    featured: true,
     summary:
       'Expansive 4 and 5 BHK residences and duplexes off Aarayaman Lane in Thaltej, crafted for multi-generational privacy and skyline views.',
     highlights: [
@@ -198,6 +224,11 @@ export const FEATURED_PROPERTIES: PropertyItem[] = [
     availability: 'Under Construction',
     possession: 'Dec 2027',
     image: './images/prop-super-shaligram.jpg',
+    images: [
+      './images/prop-super-shaligram.jpg',
+      './images/story-architecture.jpg',
+      './images/closing-architecture.jpg',
+    ],
     summary:
       'Contemporary high-rise living along SG Highway in Gota, combining central landscaped courtyards with strong corridor connectivity.',
     highlights: [
@@ -220,7 +251,13 @@ export const FEATURED_PROPERTIES: PropertyItem[] = [
     availability: 'Under Construction',
     possession: 'Jul 2028',
     image: './images/prop-prospera.jpg',
+    images: [
+      './images/prop-prospera.jpg',
+      './images/cat-commercial.jpg',
+      './images/investment-architecture.jpg',
+    ],
     imageNote: 'Representative architectural visual — official project imagery shared on inquiry',
+    featured: true,
     summary:
       'High-visibility commercial offices, showrooms and retail spaces positioned at Vaishnodevi Circle along the SG Highway growth corridor.',
     highlights: [

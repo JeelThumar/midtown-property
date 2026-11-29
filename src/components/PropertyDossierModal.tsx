@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { X, ArrowUpRight, MapPin, Building2, Check } from 'lucide-react';
-import type { PropertyItem } from '../data/midtownData';
+import { getPropertyImages, type PropertyItem } from '../data/midtownData';
+import { PropertyPhotoSlider } from './PropertyPhotoSlider';
 
 interface PropertyDossierModalProps {
   property: PropertyItem | null;
@@ -79,20 +80,22 @@ export function PropertyDossierModal({
       className="editorial-dialog m-auto w-[min(94vw,58rem)] max-h-[90svh] overflow-y-auto bg-[#F8F8F6] p-0 text-[#0A0A0A] border border-[#E2E2DD] shadow-2xl"
     >
       {property && (
-        <div className="grid md:grid-cols-12">
-          <div className="relative md:col-span-6 bg-[#0A0A0A] min-h-[260px] md:min-h-[460px]">
-            <img
-              src={property.image}
-              alt={`${property.name} — ${property.location}`}
-              className="h-full w-full object-cover"
+        <div className="grid md:grid-cols-12 md:items-stretch">
+          <div className="relative flex flex-col md:col-span-6 bg-[#0A0A0A] h-[340px] sm:h-[380px] md:h-auto md:min-h-[540px]">
+            <PropertyPhotoSlider
+              images={getPropertyImages(property)}
+              altBase={`${property.name} — ${property.location}`}
+              className="h-full min-h-0 flex-1"
+              showThumbnails
+              lazy={false}
             />
             {property.availability && (
-              <span className="absolute left-4 top-4 bg-[#0A0A0A]/85 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#84C44C] backdrop-blur-sm">
+              <span className="pointer-events-none absolute left-4 top-4 bg-[#0A0A0A]/85 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#84C44C] backdrop-blur-sm">
                 {property.availability}
               </span>
             )}
             {property.imageNote && (
-              <p className="absolute inset-x-0 bottom-0 bg-[#0A0A0A]/80 px-4 py-2 text-[11px] text-white/80">
+              <p className="bg-[#0A0A0A]/90 px-4 py-2 text-[11px] text-white/80 border-t border-white/10">
                 {property.imageNote}
               </p>
             )}

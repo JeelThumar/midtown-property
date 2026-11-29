@@ -43,7 +43,7 @@ export function LocationsMapSection({ onSelectLocation }: LocationsMapSectionPro
                   Select Micro-Market (11)
                 </span>
                 <span className="font-mono text-[11px] text-[#4B7F1E]">
-                  23.0497° N, 72.5117° E
+                  23.1133° N, 72.5400° E
                 </span>
               </div>
 

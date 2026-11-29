@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowUpRight, Phone } from 'lucide-react';
 import { BRAND_CONTACT } from '../data/midtownData';
 
@@ -7,7 +8,6 @@ const NAV_LINKS = [
   { id: 'story', label: 'About' },
   { id: 'categories', label: 'Services' },
   { id: 'properties', label: 'Properties' },
-  { id: 'locations', label: 'Locations' },
 ] as const;
 
 interface NavbarProps {
@@ -15,6 +15,8 @@ interface NavbarProps {
 }
 
 export function Navbar({ onNavigate }: NavbarProps) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -34,7 +36,12 @@ export function Navbar({ onNavigate }: NavbarProps) {
   }, []);
 
   useEffect(() => {
-    const ids = ['hero', 'story', 'categories', 'properties', 'why-midtown', 'locations', 'investment', 'contact'];
+    if (location.pathname === '/properties') {
+      setActiveSection('properties');
+      return;
+    }
+
+    const ids = ['hero', 'story', 'categories', 'properties', 'why-midtown', 'investment', 'contact'];
     const mapToNav = (id: string) => {
       if (id === 'why-midtown') return 'story';
       if (id === 'investment') return 'categories';
@@ -58,7 +65,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [location.pathname]);
 
   useEffect(() => {
     const drawer = drawerRef.current;
@@ -144,7 +151,11 @@ export function Navbar({ onNavigate }: NavbarProps) {
       drawerRef.current.close();
       setDrawerOpen(false);
     }
-    onNavigate(id);
+    if (id === 'properties') {
+      navigate('/properties');
+    } else {
+      onNavigate(id);
+    }
   };
 
   return (
@@ -170,7 +181,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
             >
               <img
                 src="./images/midtown-logo.png"
-                alt="Midtown Property — Reach beyond with us"
+                alt="Midtown Property — Where Property Meets Prospects"
                 width={180}
                 height={89}
                 className="h-10 sm:h-11 w-auto object-contain"

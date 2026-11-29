@@ -11,12 +11,20 @@ export interface InquiryPrefill {
 
 interface ContactSectionProps {
   prefill: InquiryPrefill | null;
+  onEnquirySubmit?: (entry: {
+    name: string;
+    phone: string;
+    email: string;
+    interestedIn: string;
+    propertyType: string;
+    message: string;
+  }) => void;
 }
 
 const INTEREST_OPTIONS = ['Buy', 'Sell', 'Lease', 'Invest'] as const;
 const PROPERTY_TYPES = ['Residential', 'Commercial', 'Land & Plots', 'Industrial'] as const;
 
-export function ContactSection({ prefill }: ContactSectionProps) {
+export function ContactSection({ prefill, onEnquirySubmit }: ContactSectionProps) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const announcerRef = useRef<HTMLDivElement | null>(null);
 
@@ -184,14 +192,16 @@ export function ContactSection({ prefill }: ContactSectionProps) {
       return;
     }
 
-    setSubmittedSummary({
+    const payload = {
       name: name.trim(),
       phone: phone.trim(),
       email: email.trim(),
       interestedIn,
       propertyType,
       message: message.trim(),
-    });
+    };
+    onEnquirySubmit?.(payload);
+    setSubmittedSummary(payload);
   };
 
   const buildWhatsappInquiryUrl = (summary: NonNullable<typeof submittedSummary>) => {
